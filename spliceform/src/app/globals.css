@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  --font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --background: #f3efe5;
+  --foreground: #171815;
+}
+html { font-family: var(--font-sans); scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--foreground); }
+button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+a, button { -webkit-tap-highlight-color: transparent; }
+:where(a, button, input, select, textarea):focus-visible { outline: 2px solid #839929; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

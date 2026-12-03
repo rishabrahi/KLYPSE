@@ -1,0 +1,14 @@
+.surface > div {
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+}
+
+.surface[data-scene-ready="true"] > div {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface > div {
+    transition: none;
+  }
+}

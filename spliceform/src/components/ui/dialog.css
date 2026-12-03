@@ -1,0 +1,17 @@
+.sf-overlay { position: fixed; inset: 0; z-index: 50; background: #0c0d0aa6; }
+.sf-overlay-panel {
+  position: fixed; inset: 50% auto auto 50%; translate: -50% -50%; z-index: 51;
+  width: min(calc(100% - 30px), 520px); max-height: 88dvh; overflow: auto;
+  border-radius: 14px; border: 1px solid var(--studio-border); padding: 20px;
+  color: var(--studio-text); background: var(--studio-panel); box-shadow: 0 22px 58px #0a0a0877;
+}
+.sf-overlay-close { position: absolute; inset: 10px 10px auto auto; padding: 7px; border-radius: 6px; }
+.sf-overlay-close:hover { background: var(--studio-raised); }
+.sf-overlay[data-state="open"] { animation: sf-overlay-in .22s ease both; }
+.sf-overlay[data-state="closed"] { animation: sf-overlay-in .18s ease reverse both; }
+.sf-overlay-panel[data-state="open"] { animation: sf-dialog-in .22s ease both; }
+.sf-overlay-panel[data-state="closed"] { animation: sf-dialog-in .18s ease reverse both; }
+@keyframes sf-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sf-dialog-in { from { opacity: 0; transform: scale(.98) translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sf-overlay, .sf-overlay-panel { animation: none !important; } }
+[data-studio-reduced="true"] :is(.sf-overlay, .sf-overlay-panel) { animation: none !important; }
