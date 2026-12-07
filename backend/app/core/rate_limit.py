@@ -5,7 +5,8 @@ from __future__ import annotations
 import time
 from collections import defaultdict, deque
 
-from fastapi import HTTPException, Request, status
+from fastapi import HTTPException, status
+from starlette.requests import HTTPConnection
 
 
 class SlidingWindowLimiter:
@@ -31,6 +32,6 @@ class SlidingWindowLimiter:
 api_limiter = SlidingWindowLimiter(max_requests=240, window_seconds=60)
 
 
-async def rate_limit_dependency(request: Request) -> None:
-    ip = request.client.host if request.client else "unknown"
-    api_limiter.check(f"{ip}:{request.url.path}")
+async def rate_limit_dependency(connection: HTTPConnection) -> None:
+    ip = connection.client.host if connection.client else "unknown"
+    api_limiter.check(f"{ip}:{connection.url.path}")

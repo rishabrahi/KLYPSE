@@ -25,6 +25,8 @@ export type EditorSettings = {
   muted: boolean
   caption: string
   captionStyle: CaptionStyle
+  exportResolution?: "720p" | "1080p" | "4k"
+  exportQuality?: "low" | "medium" | "high"
 }
 
 const baseCaption: CaptionStyle = {
@@ -40,7 +42,19 @@ export const captionPresets: Record<CaptionPreset, CaptionStyle> = {
 }
 
 export function defaultEditorSettings(caption: string): EditorSettings {
-  return { aspect: "9:16", crop: "center", positionX: 50, positionY: 50, safeZone: true, volume: 100, muted: false, caption, captionStyle: captionPresets.dynamic }
+  return {
+    aspect: "9:16",
+    crop: "center",
+    positionX: 50,
+    positionY: 50,
+    safeZone: true,
+    volume: 100,
+    muted: false,
+    caption,
+    captionStyle: captionPresets.dynamic,
+    exportResolution: "1080p",
+    exportQuality: "high",
+  }
 }
 
 export function clamp(value: number, start: number, end: number) {

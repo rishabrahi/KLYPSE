@@ -36,11 +36,22 @@ function Range({ name, value, change, min = 0, max = 100, unit = "%" }: {
   </label>
 }
 
-export function Inspector({ details, settings, updateDetails, update }: {
+export function Inspector({
+  details,
+  settings,
+  updateDetails,
+  update,
+  versions,
+  onRestoreVersion,
+  onDownloadCaptions,
+}: {
   details: Details
   settings: EditorSettings
   updateDetails: (value: Partial<Details>) => void
   update: (value: Partial<EditorSettings>) => void
+  versions?: { id: string; version_number: number; aspect_ratio: string; crop_mode: string; created_at: string }[]
+  onRestoreVersion?: (versionId: string) => void
+  onDownloadCaptions?: (format: "srt" | "vtt") => void
 }) {
   const [tab, setTab] = useState<(typeof sections)[number][0]>("frame")
   const caption = settings.captionStyle
@@ -84,6 +95,34 @@ export function Inspector({ details, settings, updateDetails, update }: {
           <h3>Clip details</h3>
           <Field name="Title"><input value={details.title} maxLength={120} onChange={(event) => updateDetails({ title: event.currentTarget.value })} /></Field>
           <Field name="Hook"><textarea value={details.hook} maxLength={320} rows={3} onChange={(event) => updateDetails({ hook: event.currentTarget.value })} /></Field>
+          <div className={styles.fieldRow}>
+            <Field name="Export resolution"><select value={settings.exportResolution ?? "1080p"} onChange={(event) => update({ exportResolution: event.currentTarget.value as EditorSettings["exportResolution"] })}>
+              <option value="720p">720p</option><option value="1080p">1080p</option><option value="4k">4K</option>
+            </select></Field>
+            <Field name="Export quality"><select value={settings.exportQuality ?? "high"} onChange={(event) => update({ exportQuality: event.currentTarget.value as EditorSettings["exportQuality"] })}>
+              <option value="medium">Medium</option><option value="high">High</option><option value="low">Draft</option>
+            </select></Field>
+          </div>
+          {versions && versions.length > 0 && onRestoreVersion && (
+            <Field name="Edit history">
+              <select
+                defaultValue=""
+                onChange={(event) => {
+                  if (event.currentTarget.value) {
+                    onRestoreVersion(event.currentTarget.value)
+                    event.currentTarget.value = ""
+                  }
+                }}
+              >
+                <option value="">Restore a saved version ({versions.length})…</option>
+                {versions.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    v{v.version_number} · {v.aspect_ratio} ({v.crop_mode})
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
         </section>
       </>}
       {tab === "captions" && <>
@@ -123,6 +162,16 @@ export function Inspector({ details, settings, updateDetails, update }: {
           <Toggle name="Background" value={caption.background} change={(background) => captionUpdate({ background })} />
           <Toggle name="Outline" value={caption.outline} change={(outline) => captionUpdate({ outline })} />
           <Toggle name="Shadow" value={caption.shadow} change={(shadow) => captionUpdate({ shadow })} />
+          {onDownloadCaptions && (
+            <div className={styles.fieldRow}>
+              <button type="button" className={styles.presets} onClick={() => onDownloadCaptions("srt")}>
+                Export SRT
+              </button>
+              <button type="button" className={styles.presets} onClick={() => onDownloadCaptions("vtt")}>
+                Export VTT
+              </button>
+            </div>
+          )}
         </section>
       </>}
       {tab === "audio" && <section className={styles.controls}>

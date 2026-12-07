@@ -78,6 +78,7 @@ function Workspace({ clip, project }: { clip: Clip; project?: Project }) {
   const [failedSource, setFailedSource] = useState<string>()
   const [notice, setNotice] = useState("")
   const [changed, setChanged] = useState(false)
+  const [versions, setVersions] = useState<{ id: string; version_number: number; aspect_ratio: string; crop_mode: string; created_at: string }[]>([])
   const [draft, setDraft] = useState<Draft>(() => ({
     title: clip.title,
     hook: clip.hook,
@@ -119,9 +120,17 @@ function Workspace({ clip, project }: { clip: Clip; project?: Project }) {
               ...defaultEditorSettings(res.clip.transcript).captionStyle,
               ...((ev.caption_style as Record<string, unknown>) || {}),
             },
+            exportResolution: (ev.export_resolution as EditorSettings["exportResolution"]) || "1080p",
+            exportQuality: (ev.export_quality as EditorSettings["exportQuality"]) || "high",
           },
         })
         setChanged(false)
+      })
+      .catch(() => {})
+    api.editor
+      .versions(clip.id)
+      .then((res) => {
+        if (active) setVersions(res.versions)
       })
       .catch(() => {})
     return () => {
@@ -188,6 +197,8 @@ function Workspace({ clip, project }: { clip: Clip; project?: Project }) {
         muted: settings.muted,
         caption_text: settings.caption,
         caption_style: settings.captionStyle,
+        export_resolution: settings.exportResolution ?? "1080p",
+        export_quality: settings.exportQuality ?? "high",
       })
       await api.captions.update(clip.id, {
         enabled: settings.captionStyle.enabled,
@@ -195,6 +206,8 @@ function Workspace({ clip, project }: { clip: Clip; project?: Project }) {
         style: settings.captionStyle,
         text: settings.caption,
       })
+      const verRes = await api.editor.versions(clip.id).catch(() => null)
+      if (verRes) setVersions(verRes.versions)
       setNotice("Edits saved to your workspace.")
     } catch (err) {
       setNotice(err instanceof Error ? err.message : "Could not save edits to backend.")
@@ -301,7 +314,10 @@ function Workspace({ clip, project }: { clip: Clip; project?: Project }) {
                   toggleQueue(clip.id)
                   if (accessToken) {
                     setNotice("Queued and starting FFmpeg render…")
-                    void startExportRender(clip.id)
+                    void startExportRender(clip.id, {
+                      resolution: settings.exportResolution ?? "1080p",
+                      quality: settings.exportQuality ?? "high",
+                    })
                   } else {
                     setNotice("Added to the local export queue. Sign in to render MP4 video.")
                   }
@@ -471,7 +487,63 @@ function Workspace({ clip, project }: { clip: Clip; project?: Project }) {
               seek(next)
             }}
           />
-          <Inspector details={draft} settings={settings} updateDetails={update} update={updateSettings} />
+          <Inspector
+            details={draft}
+            settings={settings}
+            updateDetails={update}
+            update={updateSettings}
+            versions={accessToken ? versions : undefined}
+            onRestoreVersion={
+              accessToken
+                ? (versionId) => {
+                    void api.editor
+                      .restoreVersion(clip.id, versionId)
+                      .then((res) => {
+                        const ev = res.version
+                        setDraft((cur) => ({
+                          ...cur,
+                          start: Number(ev.start_time ?? cur.start),
+                          end: Number(ev.end_time ?? cur.end),
+                          settings: {
+                            ...cur.settings,
+                            aspect: (ev.aspect_ratio as EditorSettings["aspect"]) || cur.settings.aspect,
+                            crop: (ev.crop_mode as EditorSettings["crop"]) || cur.settings.crop,
+                            positionX: Number(ev.position_x ?? cur.settings.positionX),
+                            positionY: Number(ev.position_y ?? cur.settings.positionY),
+                            caption: String(ev.caption_text ?? cur.settings.caption),
+                            exportResolution: (ev.export_resolution as EditorSettings["exportResolution"]) || "1080p",
+                            exportQuality: (ev.export_quality as EditorSettings["exportQuality"]) || "high",
+                          },
+                        }))
+                        setChanged(false)
+                        setNotice(`Restored version v${String(ev.version_number ?? "")}.`)
+                      })
+                      .catch(() => setNotice("Could not restore edit version."))
+                  }
+                : undefined
+            }
+            onDownloadCaptions={(format) => {
+              const durationSec = Math.max(0.5, end - start)
+              const fmt = (sec: number, comma: boolean) => {
+                const ms = Math.round(sec * 1000)
+                const h = String(Math.floor(ms / 3600000)).padStart(2, "0")
+                const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0")
+                const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")
+                const r = String(ms % 1000).padStart(3, "0")
+                return `${h}:${m}:${s}${comma ? "," : "."}${r}`
+              }
+              const body =
+                format === "vtt"
+                  ? `WEBVTT\n\n00:00:00.000 --> ${fmt(durationSec, false)}\n${settings.caption}\n`
+                  : `1\n00:00:00,000 --> ${fmt(durationSec, true)}\n${settings.caption}\n`
+              const url = URL.createObjectURL(new Blob([body], { type: "text/plain;charset=utf-8" }))
+              const a = document.createElement("a")
+              a.href = url
+              a.download = `${draft.title || "captions"}.${format}`
+              a.click()
+              window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+            }}
+          />
         </div>
         <footer className={styles.editorFooter}>
           <span>

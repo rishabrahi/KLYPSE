@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRef, useState, type FormEvent } from "react"
 import { z } from "zod"
 import { useMediaUrl } from "@/hooks/use-media-url"
+import { useAuth } from "@/stores/auth"
 import { useStudio } from "@/stores/studio"
 import type { Clip, Project } from "@/types/studio"
 import { Empty, Heading, NewProject, Thumb, time } from "./ui"
@@ -25,6 +26,7 @@ export function Clips({ projectId }: { projectId?: string }) {
   const updateClip = useStudio((state) => state.updateClip)
   const removeClip = useStudio((state) => state.removeClip)
   const toggleExport = useStudio((state) => state.toggleExport)
+  const accessToken = useAuth((state) => state.accessToken)
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState("all")
   const [sort, setSort] = useState("score")
@@ -60,7 +62,7 @@ export function Clips({ projectId }: { projectId?: string }) {
   }
 
   return <div className="pj-screen">
-    <Heading title="Clip discovery" description={project ? `Candidates for ${project.title}. Scores, hooks and transcripts use demo data.` : "Review your candidates. Scores, hooks and transcripts use demo data."} back={project ? {href:projectHref(project.id),label:project.title} : undefined} action={selected.length > 0 ? <button type="button" className="pj-btn pj-primary" onClick={queueSelected}><ListPlus size={16}/>Queue selected ({selected.length})</button> : undefined}/>
+    <Heading title="Clip discovery" description={project ? `Candidates for ${project.title}.${accessToken ? "" : " Scores, hooks and transcripts use demo data."}` : accessToken ? "Review AI-discovered clips across your workspace." : "Review your candidates. Scores, hooks and transcripts use demo data."} back={project ? {href:projectHref(project.id),label:project.title} : undefined} action={selected.length > 0 ? <button type="button" className="pj-btn pj-primary" onClick={queueSelected}><ListPlus size={16}/>Queue selected ({selected.length})</button> : undefined}/>
     {projectId && <Link className="pj-btn pj-ghost pj-all" href="/clips">All workspace clips<ArrowUpRight size={15}/></Link>}
     {available.length ? <>
       <div className="pj-filter-tabs" aria-label="Clip views">{([["all","All clips",available.length],["selected","Selected",selected.length],["queued","Export queue",available.filter((clip) => queue.has(clip.id)).length]] as const).map(([key, title, number]) => <button type="button" aria-pressed={view === key} key={key} onClick={() => setView(key)}>{title}<span>{number}</span></button>)}</div>
@@ -73,7 +75,7 @@ export function Clips({ projectId }: { projectId?: string }) {
       {view === "queued" && <p className="pj-queue-note">Queued clips are saved for review. Rendering requires a connected export service.</p>}
       {visible.length ? <div className="pj-clips">{visible.map((clip) =>
         <article key={clip.id} className="pj-panel pj-clip" data-selected={clip.selected}>
-          <Thumb src={clip.thumbnail} label={time(clip.end - clip.start)}><span className="pj-score"><Sparkles size={13}/>{clip.score} demo score</span><button type="button" className="pj-select" aria-pressed={clip.selected} aria-label={`Select ${clip.title}`} onClick={() => updateClip(clip.id, { selected: !clip.selected })}>{clip.selected ? <Check size={16}/> : "+"}</button></Thumb>
+          <Thumb src={clip.thumbnail} label={time(clip.end - clip.start)}><span className="pj-score"><Sparkles size={13}/>{clip.score} {accessToken ? "score" : "demo score"}</span><button type="button" className="pj-select" aria-pressed={clip.selected} aria-label={`Select ${clip.title}`} onClick={() => updateClip(clip.id, { selected: !clip.selected })}>{clip.selected ? <Check size={16}/> : "+"}</button></Thumb>
           <div className="pj-clip-body"><div className="pj-meta"><span>{time(clip.start)}–{time(clip.end)}</span><span className="pj-badge">{clip.category}</span></div>
           <h2>{clip.title}</h2><p>{clip.hook}</p><p className="pj-transcript">{clip.transcript}</p>
           <div className="pj-actions">

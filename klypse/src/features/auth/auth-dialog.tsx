@@ -79,7 +79,7 @@ export function AuthDialog({ panel }: { panel: RefObject<HTMLDialogElement | nul
       <header className="sf-panel-heading">
         <h2>
           {mode === "login"
-            ? "Sign in to Spliceform"
+            ? "Sign in to KLYPSE"
             : mode === "register"
               ? "Create your studio account"
               : mode === "forgot"

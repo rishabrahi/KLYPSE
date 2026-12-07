@@ -73,7 +73,7 @@ async def inspect_source_url(raw_url: str) -> dict[str, Any]:
             if is_direct
             else (
                 f"{platform} watch links are saved as source references. "
-                "Spliceform does not bypass DRM or platform restrictions; upload the original video file "
+                "KLYPSE does not bypass DRM or platform restrictions; upload the original video file "
                 "or connect an authorized media source to run AI clipping."
             )
         ),

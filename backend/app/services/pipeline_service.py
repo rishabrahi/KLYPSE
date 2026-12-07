@@ -377,7 +377,7 @@ async def run_project_analysis_pipeline(
                         kind="analysis_completed",
                         title=f"Analysis ready: {project.title}",
                         body=f"Discovered {len(created_clip_ids)} clip candidate(s).",
-                        link=f"/clips?project={project.id}",
+                        link=f"/clips/?project={project.id}",
                     )
                 )
             await db.commit()
@@ -581,7 +581,7 @@ async def run_export_render_pipeline(export_job_id: uuid.UUID) -> None:
                         kind="export_completed",
                         title=f"Export ready: {clip.title}",
                         body=f"Rendered {job.resolution} {job.format.upper()} ({out_meta.size_bytes // 1024} KB).",
-                        link=f"/editor/{clip.id}",
+                        link=f"/editor/?id={clip.id}",
                     )
                 )
             await db.commit()

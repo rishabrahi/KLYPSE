@@ -29,7 +29,7 @@ function ActivityChart({
   liveSeries: { label: string; videos: number; clips: number }[] | null;
   isLive: boolean;
 }) {
-  const points: readonly [string, number, number][] = liveSeries
+  const points: readonly (readonly [string, number, number])[] = liveSeries
     ? liveSeries.map((p) => [p.label, p.videos, p.clips] as const)
     : activity[range];
   const rawMax = Math.max(4, ...points.map(([, videos, clips]) => Math.max(videos, clips)));

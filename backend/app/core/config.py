@@ -21,7 +21,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    APP_NAME: str = "Spliceform Studio API"
+    APP_NAME: str = "KLYPSE Studio API"
     APP_ENV: Literal["development", "test", "production"] = "development"
     APP_MODE: Literal["local", "supabase"] = "local"
 
@@ -74,7 +74,7 @@ class Settings(BaseSettings):
     TIKTOK_CLIENT_SECRET: str = ""
 
     # Sample media location
-    SAMPLE_MEDIA_PATH: str = str(REPO_ROOT / "spliceform" / "public" / "media")
+    SAMPLE_MEDIA_PATH: str = str(REPO_ROOT / "klypse" / "public" / "media")
 
     @property
     def cors_origin_list(self) -> list[str]:

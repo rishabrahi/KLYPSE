@@ -182,6 +182,7 @@ export function Live() {
         hook: "Made from sample footage in the live demo.",
         category: "Live demo",
         transcript: "",
+        score: 0,
         start,
         end,
         thumbnail: "/media/hero.webp",
